@@ -14,14 +14,24 @@ async def get_user_session(request: Request) -> Tuple[str, str, str, str]:
     tenant_id = None
 
     if claims:
-        user_id = int(claims.get("userId"))
-        tenant_id = int(claims.get("tenantId"))
+        try:
+            user_id = int(claims.get("userId", 0))
+            tenant_id = int(claims.get("tenantId", 0))
+        except (ValueError, TypeError):
+            user_id = None
+            tenant_id = None
 
     # Fallbacks for dev/local
-    # if not user_id:
-    #     user_id = request.headers.get("X-User-ID")
-    # if not tenant_id:
-    #     tenant_id = request.headers.get("X-Tenant-ID")
+    if not user_id:
+        try:
+            user_id = int(request.headers.get("X-User-ID", 0))
+        except (ValueError, TypeError):
+            user_id = None
+    if not tenant_id:
+        try:
+            tenant_id = int(request.headers.get("X-Tenant-ID", 0))
+        except (ValueError, TypeError):
+            tenant_id = None
 
     session_id = request.headers.get("X-Session-ID")
 

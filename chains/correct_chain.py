@@ -34,7 +34,7 @@ async def correct_sql(
     llm = ChatOpenAI(
         model_name=settings.CHAT_GPT_MODEL_NAME,
         openai_api_key=settings.OPENAI_API_KEY,
-        # temperature=0,
+        temperature=1,
     )
     chain = prompt | llm
     result = await chain.ainvoke({
