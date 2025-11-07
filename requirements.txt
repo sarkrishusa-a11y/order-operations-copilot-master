@@ -1,0 +1,11 @@
+asyncpg==0.30.0
+dotenv==0.9.9
+fastapi==0.115.6
+langchain==0.3.17
+langchain-openai==0.3.0
+langchain-pinecone==0.2.5
+pinecone==6.0.2
+psycopg2==2.9.10
+pydantic==2.10.5
+python-jose==3.5.0
+uvicorn==0.34.0
