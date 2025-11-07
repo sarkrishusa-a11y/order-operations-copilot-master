@@ -22,16 +22,25 @@ async def select_tables(query: str, tenant_schema: str, table_names: list[str]) 
     llm = ChatOpenAI(
         model_name=settings.CHAT_GPT_MODEL_NAME,
         openai_api_key=settings.OPENAI_API_KEY,
-        # temperature=0,
+        temperature=1,
     )
     chain = prompt | llm
-    result = await chain.ainvoke({"table_list": table_list, "query": query})
-
-    # 3) Extract JSON array
-    raw = extract_json(result.content)
-    selected_tables = json.loads(raw)
-
-    # Ensure they actually exist in this tenant schema
-    selected = [t for t in selected_tables if t in table_names]
-
-    return selected
+    try:
+        result = await chain.ainvoke({"table_list": table_list, "query": query})
+        # 3) Extract JSON array
+        raw = extract_json(result.content)
+        selected_tables = json.loads(raw)
+        # Ensure they actually exist in this tenant schema
+        selected = [t for t in selected_tables if t in table_names]
+        return selected
+    except Exception as e:
+        import logging
+        # Try to extract OpenAI error details if present
+        err_msg = str(e)
+        if hasattr(e, 'response') and hasattr(e.response, 'text'):
+            try:
+                err_msg += f" | OpenAI response: {e.response.text}"
+            except Exception:
+                pass
+        logging.error(f"OpenAI table selection failed: {err_msg}")
+        return []

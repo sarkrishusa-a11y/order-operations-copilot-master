@@ -6,6 +6,7 @@ import json
 
 class PgMCPClient:
     def __init__(self, mcp_url: str):
+        # mcp_url = 'http://localhost:8000/sse'
         if not mcp_url:
             raise RuntimeError("PG_MCP_URL is not set (e.g. http://localhost:8000/sse)")
         self._mcp_url = mcp_url
@@ -18,10 +19,19 @@ class PgMCPClient:
         await self._client.__aenter__()
 
     async def stop(self):
-        if self._client:
-            await self._client.__aexit__(None, None, None)
+        try:
+            if self._client:
+                await self._client.__aexit__(None, None, None)
+        finally:
             self._client = None
-        self._conn_id = None
+            self._conn_id = None
+
+    async def __aenter__(self):
+        await self.start()
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb):
+        await self.stop()
 
     async def _ensure_connected(self):
         if self._conn_id:

@@ -11,14 +11,19 @@ async def generate_summary(query: str, columns: list, total_rows: int, sample_ro
     llm = ChatOpenAI(
         model_name=settings.CHAT_GPT_MODEL_NAME,
         openai_api_key=settings.OPENAI_API_KEY,
-        # temperature=0,
+        temperature=1,
     )
     chain = prompt | llm
-    res = await chain.ainvoke({
-        "query": query,
-        "columns": columns,
-        "total_rows": total_rows,
-        "sample_rows": sample_rows[:preview_count],
-        "preview_count": min(preview_count, len(sample_rows)),
-    })
-    return res.content.strip()
+    try:
+        res = await chain.ainvoke({
+            "query": query,
+            "columns": columns,
+            "total_rows": total_rows,
+            "sample_rows": sample_rows[:preview_count],
+            "preview_count": min(preview_count, len(sample_rows)),
+        })
+        return res.content.strip()
+    except Exception as e:
+        import logging
+        logging.error(f"OpenAI summary generation failed: {e}")
+        return "Summary generation failed due to an upstream LLM error. Please try again later."

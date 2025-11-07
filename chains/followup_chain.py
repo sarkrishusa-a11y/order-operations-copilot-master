@@ -13,7 +13,7 @@ async def generate_followups(query: str, columns: list, rows: list) -> list[dict
     llm = ChatOpenAI(
         model_name=settings.CHAT_GPT_MODEL_NAME,
         openai_api_key=settings.OPENAI_API_KEY,
-        # temperature=0,
+        temperature=1,
     )
     chain = prompt | llm
     result = await chain.ainvoke({"columns": columns, "rows": rows, "query": query})

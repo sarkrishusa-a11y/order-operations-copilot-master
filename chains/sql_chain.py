@@ -44,18 +44,28 @@ async def generate_sql(
     llm = ChatOpenAI(
         model_name=settings.CHAT_GPT_MODEL_NAME,
         openai_api_key=settings.OPENAI_API_KEY,
-        # temperature=0,
+        temperature=1,
     )
     chain = prompt | llm
-
-    result = await chain.ainvoke({
-        "rag_context": rag_context_docs or "",
-        "schema_snippet": snippet,
-        "query": query,
-        "dialect": db_dialect,
-        "tenant_schema": tenant_schema,
-        "row_limit": row_limit,
-    })
-
-    sql = _strip_sql_fence(result.content)
+    try:
+        result = await chain.ainvoke({
+            "rag_context": rag_context_docs or "",
+            "schema_snippet": snippet,
+            "query": query,
+            "dialect": db_dialect,
+            "tenant_schema": tenant_schema,
+            "row_limit": row_limit,
+        })
+        sql = _strip_sql_fence(result.content)
+        return sql
+    except Exception as e:
+        import logging
+        err_msg = str(e)
+        if hasattr(e, 'response') and hasattr(e.response, 'text'):
+            try:
+                err_msg += f" | OpenAI response: {e.response.text}"
+            except Exception:
+                pass
+        logging.error(f"OpenAI SQL generation failed: {err_msg}")
+        return "-- SQL generation failed due to an upstream LLM error. Please try again later."
     return sql
